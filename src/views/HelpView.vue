@@ -1,10 +1,10 @@
 <script setup>
 // Fill in your own group's details here
 const members = [
-  { name: 'Member 1 name', studentId: '2024000001', role: 'Interface and accessibility', contribution: 'Home, Help, themes' },
-  { name: 'Member 2 name', studentId: '2024000002', role: 'Data and logic', contribution: 'Booking and queue rules' },
-  { name: 'Member 3 name', studentId: '2024000003', role: 'Services pages', contribution: 'Directory and details' },
-  { name: 'Member 4 name', studentId: '2024000004', role: 'Testing and presentation', contribution: 'Test checklist, Canva slides' },
+  { name: 'MUHAMMAD AIMEEN SHAFIQ BIN MOHD SHAFARIN', studentId: '22026131041', role: 'Interface and accessibility', contribution: 'My Appointment ' },
+  { name: 'HADIF ZAHIN BIN AINUDDIN ZAIDEE', studentId: '2026120713', role: 'Data and logic', contribution: 'Service and Slot Details, About and Help ' },
+  { name: 'NUR AMIRAH SYAHIRAH BINTI BAHARUDDIN', studentId: '2026116887', role: 'Services pages', contribution: 'Home, Queue and Summary' },
+  { name: 'AMIRUL HAIKAL BIN IDRIS', studentId: '2026123765', role: 'Testing', contribution: 'Service Directory' },
 ]
 
 const transitions = [
