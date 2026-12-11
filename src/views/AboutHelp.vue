@@ -1,7 +1,7 @@
 <script setup>
 // Fill in your own group's details here
 const members = [
-  { name: 'MUHAMMAD AIMEEN SHAFIQ BIN MOHD SHAFARIN', studentId: '22026131041', role: 'Interface and accessibility', contribution: 'My Appointment ' },
+  { name: 'MUHAMMAD AIMEEN SHAFIQ BIN MOHD SHAFARIN', studentId: '2026131041', role: 'Interface and accessibility', contribution: 'My Appointment ' },
   { name: 'HADIF ZAHIN BIN AINUDDIN ZAIDEE', studentId: '2026120713', role: 'Data and logic', contribution: 'Service and Slot Details, About and Help ' },
   { name: 'NUR AMIRAH SYAHIRAH BINTI BAHARUDDIN', studentId: '2026116887', role: 'Services pages', contribution: 'Home, Queue and Summary' },
   { name: 'AMIRUL HAIKAL BIN IDRIS', studentId: '2026123765', role: 'Testing', contribution: 'Service Directory' },
@@ -90,15 +90,19 @@ const transitions = [
   <section>
     <h2>Credits and versions</h2>
     <ul>
-      <li>Built with Vue 3, Vite and Vue Router (check <code>package.json</code> for exact versions).</li>
-      <li>Icons, images and any AI assistance: list them here.</li>
+      <li>Built with Vue <code>3.5.44</code>, Vite <code>8.3.6</code>, Vue Router <code>5.6.0</code>, and Tailwind CSS <code>4.3.5</code> (see <code>package.json</code>).</li>
+      <li>Status and availability use clear text labels so no colour-only cues are needed.</li>
+      <li>AI assistance was used as a learning and debugging aid (e.g. troubleshooting router setup and Git merges); all code and rules were reviewed and tested by the team.</li>
     </ul>
   </section>
 </template>
 
 <style scoped>
-section { margin-bottom: 1.5rem; }
+h1 { font-size: 1.75rem; font-weight: 700; max-width: 820px; margin: 1.5rem auto 1rem; padding: 0 1rem; text-align: left; }
+h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
+ul { list-style: disc; padding-left: 1.5rem; }
+section { max-width: 820px; margin: 0 auto 1.5rem; padding: 0 1rem; text-align: left; }
 table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid var(--border); padding: 0.5rem; text-align: left; vertical-align: top; }
+th, td { border: 1px solid var(--border, #cbd5e1); padding: 0.5rem; text-align: left; vertical-align: top; }
 caption { text-align: left; margin-bottom: 0.25rem; }
 </style>
