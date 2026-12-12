@@ -1,8 +1,7 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
-import { usePlannerStore } from '../stores/plannerStore.js'
-import { SIMULATION_DATE_LABEL } from '../data/seedData.js'
+import { usePlannerStore, SIMULATION_DATE_LABEL } from '../stores/plannerStore.js'
 
 const route = useRoute()
 const {
@@ -764,7 +763,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
               </template>
 
               <template v-else-if="appt.status === 'Checked In'">
-                <RouterLink to="/queue-summary" class="btn-secondary no-underline">
+                <RouterLink to="/queue" class="btn-secondary no-underline">
                   View Queue &rarr;
                 </RouterLink>
                 <button

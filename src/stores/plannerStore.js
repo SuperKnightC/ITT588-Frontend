@@ -1,12 +1,24 @@
 import { reactive, computed } from 'vue'
-import {
-  DEMO_USERS,
-  OFFICES,
-  SERVICES,
-  SLOTS,
-  APPOINTMENT_STATUSES,
-  SIMULATION_DATE,
-} from '../data/seedData.js'
+import { services as SERVICES, slots as SLOTS } from '../data/services.js'
+import { state as sharedState } from '../store.js'
+
+export const SIMULATION_DATE = '2026-12-07'
+export const SIMULATION_DATE_LABEL = '7 December 2026'
+export const DEMO_USERS = ['DEMO01', 'DEMO02', 'DEMO03']
+export const APPOINTMENT_STATUSES = ['Booked', 'Checked In', 'Completed', 'Cancelled']
+
+export const OFFICES = {
+  North: {
+    id: 'North',
+    name: 'North Office',
+    prefix: 'N',
+  },
+  South: {
+    id: 'South',
+    name: 'South Office',
+    prefix: 'S',
+  },
+}
 
 export const STORAGE_KEY = 'itt588.queue.v1'
 export const SCHEMA_VERSION = 1
@@ -14,14 +26,20 @@ export const SCHEMA_VERSION = 1
 const serviceById = new Map(SERVICES.map((s) => [s.id, s]))
 const slotById = new Map(SLOTS.map((s) => [s.id, s]))
 
+function normalizeOfficeId(officeId) {
+  if (officeId === 'North' || officeId === 'NORTH') return 'North'
+  if (officeId === 'South' || officeId === 'SOUTH') return 'South'
+  return officeId
+}
+
 function createDefaultState() {
   return {
     schemaVersion: SCHEMA_VERSION,
     selectedUserId: 'DEMO01',
     theme: 'light',
     nextSequenceByOffice: {
-      NORTH: 1,
-      SOUTH: 1,
+      North: 1,
+      South: 1,
     },
     appointments: [],
   }
@@ -53,7 +71,7 @@ function validateStateShape(raw) {
     return 'Missing office sequence counters.'
   }
   for (const officeId of Object.keys(OFFICES)) {
-    const seq = raw.nextSequenceByOffice[officeId]
+    const seq = raw.nextSequenceByOffice[officeId] ?? raw.nextSequenceByOffice[officeId.toUpperCase()]
     if (!Number.isInteger(seq) || seq < 1) {
       return `Invalid sequence counter for ${officeId}.`
     }
@@ -66,7 +84,7 @@ function validateStateShape(raw) {
   const activePerUserService = new Set()
   const occupancyBySlot = new Map()
   const issuedTicketsByOffice = new Map()
-  const maxSeqByOffice = { NORTH: 0, SOUTH: 0 }
+  const maxSeqByOffice = { North: 0, South: 0 }
   const intervalsByUser = new Map()
 
   for (const appt of raw.appointments) {
@@ -83,6 +101,9 @@ function validateStateShape(raw) {
     const service = serviceById.get(slot.serviceId)
     if (!service) return `Unknown service reference for slot ${slot.id}.`
 
+    const officeKey = normalizeOfficeId(service.officeId)
+    const office = OFFICES[officeKey]
+
     if (appt.status === 'Booked') {
       if (appt.checkInSeq !== null || appt.ticketNumber !== null) {
         return `Booked appointment ${appt.id} cannot already hold a queue ticket.`
@@ -93,7 +114,6 @@ function validateStateShape(raw) {
       if (!Number.isInteger(appt.checkInSeq) || appt.checkInSeq < 1) {
         return `Invalid check-in sequence on ${appt.id}.`
       }
-      const office = OFFICES[service.officeId]
       const expectedTicket = formatTicket(office.prefix, appt.checkInSeq)
       if (appt.ticketNumber !== expectedTicket) {
         return `Ticket number mismatch on ${appt.id}.`
@@ -138,7 +158,8 @@ function validateStateShape(raw) {
   }
 
   for (const officeId of Object.keys(OFFICES)) {
-    if (raw.nextSequenceByOffice[officeId] <= maxSeqByOffice[officeId]) {
+    const seq = raw.nextSequenceByOffice[officeId] ?? raw.nextSequenceByOffice[officeId.toUpperCase()]
+    if (seq <= maxSeqByOffice[officeId]) {
       return `Next sequence for ${officeId} is not above issued tickets.`
     }
   }
@@ -148,11 +169,16 @@ function validateStateShape(raw) {
 
 const state = reactive({
   ...createDefaultState(),
-  storageWarning: null, // e.g., when localStorage write is blocked
-  malformedError: null, // e.g., when stored JSON fails validation
-  lastBookedId: null, // tracks recent confirmation
-  isMutating: false, // double-click guard
+  storageWarning: null,
+  malformedError: null,
+  lastBookedId: null,
+  isMutating: false,
 })
+
+function syncSharedStore() {
+  sharedState.selectedUserId = state.selectedUserId
+  sharedState.theme = state.theme
+}
 
 function applyThemeToDocument(theme) {
   if (typeof document !== 'undefined') {
@@ -172,11 +198,13 @@ function loadFromStorage() {
     state.storageWarning =
       'Browser storage is blocked or unavailable. Changes work in this session but will not survive reload.'
     applyThemeToDocument(state.theme)
+    syncSharedStore()
     return
   }
 
   if (rawText === null) {
     applyThemeToDocument(state.theme)
+    syncSharedStore()
     return
   }
 
@@ -186,21 +214,28 @@ function loadFromStorage() {
     if (error) {
       state.malformedError = `Saved data failed validation: ${error}`
       applyThemeToDocument(state.theme)
+      syncSharedStore()
       return
     }
     state.schemaVersion = parsed.schemaVersion
     state.selectedUserId = parsed.selectedUserId
     state.theme = parsed.theme
-    state.nextSequenceByOffice = { ...parsed.nextSequenceByOffice }
+    state.nextSequenceByOffice = {
+      North: parsed.nextSequenceByOffice.North ?? parsed.nextSequenceByOffice.NORTH ?? 1,
+      South: parsed.nextSequenceByOffice.South ?? parsed.nextSequenceByOffice.SOUTH ?? 1,
+    }
     state.appointments = parsed.appointments.map((a) => ({ ...a }))
     applyThemeToDocument(state.theme)
+    syncSharedStore()
   } catch {
     state.malformedError = 'Saved application data is corrupted or not valid JSON.'
     applyThemeToDocument(state.theme)
+    syncSharedStore()
   }
 }
 
 function persistState() {
+  syncSharedStore()
   if (typeof window === 'undefined') return true
   if (state.malformedError) return false
   try {
@@ -243,7 +278,7 @@ export function getSlotById(slotId) {
 }
 
 export function getOfficeById(officeId) {
-  return OFFICES[officeId] ?? null
+  return OFFICES[normalizeOfficeId(officeId)] ?? null
 }
 
 export function getSlotsForService(serviceId) {
@@ -295,12 +330,13 @@ export function findOverlappingAppointment(userId, candidateSlot, excludeAppoint
 }
 
 export function getOfficeQueue(officeId) {
+  const targetOffice = normalizeOfficeId(officeId)
   return state.appointments
     .filter((a) => {
       if (a.status !== 'Checked In') return false
       const slot = slotById.get(a.slotId)
       const service = slot ? serviceById.get(slot.serviceId) : null
-      return service?.officeId === officeId
+      return normalizeOfficeId(service?.officeId) === targetOffice
     })
     .sort((a, b) => (a.checkInSeq ?? 0) - (b.checkInSeq ?? 0))
 }
@@ -312,12 +348,13 @@ export function getQueuePosition(appointmentId) {
   const service = slot ? serviceById.get(slot.serviceId) : null
   if (!service) return null
 
-  const queue = getOfficeQueue(service.officeId)
+  const officeId = normalizeOfficeId(service.officeId)
+  const queue = getOfficeQueue(officeId)
   const index = queue.findIndex((item) => item.id === appointmentId)
   if (index === -1) return null
   return {
-    officeId: service.officeId,
-    officeName: OFFICES[service.officeId]?.name ?? service.officeId,
+    officeId,
+    officeName: OFFICES[officeId]?.name ?? officeId,
     position: index + 1,
     aheadCount: index,
     totalInQueue: queue.length,
@@ -406,7 +443,7 @@ export function bookSlot(slotId) {
     state.lastBookedId = appointment.id
     persistState()
 
-    const office = OFFICES[service.officeId]
+    const office = getOfficeById(service.officeId)
     return {
       ok: true,
       appointment,
@@ -489,7 +526,7 @@ export function checkInAppointment(appointmentId) {
 
   const slot = slotById.get(appt.slotId)
   const service = slot ? serviceById.get(slot.serviceId) : null
-  const office = service ? OFFICES[service.officeId] : null
+  const office = service ? getOfficeById(service.officeId) : null
   if (!slot || !service || !office) {
     return { ok: false, message: 'Invalid slot or office reference for check-in.' }
   }
@@ -556,6 +593,7 @@ export function resetDemo() {
   state.lastBookedId = null
   state.malformedError = null
   applyThemeToDocument(state.theme)
+  syncSharedStore()
   if (typeof window !== 'undefined') {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh))
@@ -580,7 +618,7 @@ export function usePlannerStore() {
       .map((appt) => {
         const slot = slotById.get(appt.slotId)
         const service = slot ? serviceById.get(slot.serviceId) : null
-        const office = service ? OFFICES[service.officeId] : null
+        const office = service ? getOfficeById(service.officeId) : null
         const queueInfo = appt.status === 'Checked In' ? getQueuePosition(appt.id) : null
         return {
           ...appt,
