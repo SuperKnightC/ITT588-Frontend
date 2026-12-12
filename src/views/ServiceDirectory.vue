@@ -1,6 +1,12 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { services, slots } from '../data/services'
+import {
+  SERVICES,
+  SLOTS,
+  CATEGORIES,
+  OFFICES,
+  SIMULATION_DATE_LABEL,
+} from '../data/seedData'
 
 const search = ref('')
 const category = ref('all')
@@ -8,22 +14,28 @@ const office = ref('all')
 const availability = ref('all')
 const sortBy = ref('asc')
 
-const categories = computed(() => [...new Set(services.map((s) => s.category))])
-const offices = computed(() => [...new Set(services.map((s) => s.officeId))])
+const officeList = Object.values(OFFICES)
 
 function getOpenSlots(serviceId) {
-  return slots.filter(
+  return SLOTS.filter(
     (slot) => slot.serviceId === serviceId && slot.otherReserved < slot.capacity
   ).length
 }
 
+function getOfficeName(officeId) {
+  return OFFICES[officeId]?.name || officeId
+}
+
 const filteredServices = computed(() => {
-  return services
+  return SERVICES
     .filter((s) => {
+      const officeName = getOfficeName(s.officeId)
+      const query = search.value.toLowerCase()
+
       const matchSearch =
-        s.title.toLowerCase().includes(search.value.toLowerCase()) ||
-        s.officeId.toLowerCase().includes(search.value.toLowerCase()) ||
-        s.description.toLowerCase().includes(search.value.toLowerCase())
+        s.title.toLowerCase().includes(query) ||
+        officeName.toLowerCase().includes(query) ||
+        s.description.toLowerCase().includes(query)
 
       const matchCategory =
         category.value === 'all' || s.category === category.value
@@ -58,7 +70,7 @@ function resetFilters() {
 <template>
   <section class="hero hc-border">
     <h1>Service Directory</h1>
-    <p>Browse campus offices and check what time slots are still open for 7 December 2026.</p>
+    <p>Browse campus offices and check what time slots are still open for {{ SIMULATION_DATE_LABEL }}.</p>
   </section>
 
   <section class="app-card filter-bar">
@@ -76,7 +88,7 @@ function resetFilters() {
       <label for="category">Category</label>
       <select id="category" v-model="category">
         <option value="all">All categories</option>
-        <option v-for="cat in categories" :key="cat" :value="cat">
+        <option v-for="cat in CATEGORIES" :key="cat" :value="cat">
           {{ cat }}
         </option>
       </select>
@@ -86,8 +98,8 @@ function resetFilters() {
       <label for="office">Office</label>
       <select id="office" v-model="office">
         <option value="all">All offices</option>
-        <option v-for="off in offices" :key="off" :value="off">
-          {{ off }} Office
+        <option v-for="off in officeList" :key="off.id" :value="off.id">
+          {{ off.name }}
         </option>
       </select>
     </div>
@@ -115,12 +127,10 @@ function resetFilters() {
     </button>
   </section>
 
-  <!-- Result Counter -->
   <p class="count-text">
-    Showing {{ filteredServices.length }} of {{ services.length }} services
+    Showing {{ filteredServices.length }} of {{ SERVICES.length }} services
   </p>
 
-  <!-- Services Grid -->
   <section class="grid">
     <article v-for="s in filteredServices" :key="s.id" class="app-card card">
       <div>
@@ -136,7 +146,7 @@ function resetFilters() {
         </div>
 
         <h2>{{ s.title }}</h2>
-        <p class="location">{{ s.officeId }} Office &bull; {{ s.id }}</p>
+        <p class="location">{{ getOfficeName(s.officeId) }} &bull; {{ s.id }}</p>
         <p class="desc">{{ s.description }}</p>
 
         <ul v-if="s.checklist && s.checklist.length" class="checklist">
@@ -178,7 +188,6 @@ function resetFilters() {
 .filter-bar {
   padding: 16px;
   display: flex;
-  flex-wrap: wrap;
   gap: 12px;
   align-items: flex-end;
   margin-bottom: 16px;
@@ -218,9 +227,11 @@ input, select {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  ;
   gap: 20px;
 }
+
 .card {
   padding: 24px;
   display: flex;
@@ -230,7 +241,6 @@ input, select {
 .card-top {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   margin-bottom: 12px;
 }
 .tag {
@@ -258,22 +268,19 @@ input, select {
   color: var(--status-cancelled-text);
   border: 1px solid var(--status-cancelled-border);
 }
-.card h2 {
-  margin: 0;
-  font-size: 18px;
-  color: var(--text-primary);
-}
+
 .location {
   margin: 3px 0 0;
   font-size: 13px;
   color: var(--text-muted);
 }
+
 .desc {
   margin: 12px 0 0;
   font-size: 14px;
   color: var(--text-secondary);
-  line-height: 1.5;
 }
+
 .checklist {
   margin: 12px 0 0;
   padding-left: 18px;
@@ -283,10 +290,9 @@ input, select {
 .card-footer {
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 1px solid var(--border-color);
 }
+
 .btn-action {
   width: 100%;
-  text-decoration: none;
 }
 </style>
