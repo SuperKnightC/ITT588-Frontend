@@ -91,8 +91,7 @@ const transitions = [
     <h2>Credits and versions</h2>
     <ul>
       <li>Built with Vue <code>3.5.44</code>, Vite <code>8.3.6</code>, Vue Router <code>5.6.0</code>, and Tailwind CSS <code>4.3.5</code> (see <code>package.json</code>).</li>
-      <li>Status and availability use clear text labels so no colour-only cues are needed.</li>
-      <li>AI assistance was used as a learning and debugging aid (e.g. troubleshooting router setup and Git merges); all code and rules were reviewed and tested by the team.</li>
+      <li>AI assistance was used at learning and debugging  (e.g. troubleshooting router setup and Git merges), code and rules tested by our team too.</li>
     </ul>
   </section>
 </template>
