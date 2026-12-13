@@ -9,7 +9,7 @@ import { services } from '../data/services'
 const placeholder = (title) => ({
   render: () => h('section', [
     h('h1', title),
-    h('p', 'Coming soon — replace this placeholder in src/routers/index.js once the view file is ready.'),
+    h('p', 'Coming soon - replace this placeholder in src/routers/index.js once the view file is ready.'),
   ]),
 })
 
@@ -18,7 +18,7 @@ const ServiceDirectoryPlaceholder = {
     h('h1', 'Services'),
     h('ul', services.map(s =>
       h('li', { key: s.id }, [
-        h(RouterLink, { to: `/services/${s.id}` }, () => `${s.id} – ${s.title}`),
+        h(RouterLink, { to: `/services/${s.id}` }, () => `${s.id} - ${s.title}`),
       ])
     )),
   ]),
