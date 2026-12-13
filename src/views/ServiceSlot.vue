@@ -1,12 +1,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { services, slots } from '../data/services'
+import { SERVICES, SLOTS, OFFICES, SIMULATION_DATE_LABEL } from '../data/seedData.js'
 import { state, getRemainingPlaces, bookSlot } from '../store'
 
 const route = useRoute()
-const service = computed(() => services.find(s => s.id === route.params.id))
-const serviceSlots = computed(() => slots.filter(s => s.serviceId === route.params.id))
+const service = computed(() => SERVICES.find(s => s.id === route.params.id))
+const serviceSlots = computed(() => SLOTS.filter(s => s.serviceId === route.params.id))
+const officeName = computed(() => OFFICES[service.value?.officeId]?.name ?? service.value?.officeId ?? '')
 
 const isFree = slot => getRemainingPlaces(slot) > 0
 
@@ -34,8 +35,8 @@ function handleBook(slot) {
 
   confirmedBooking.value = {
     service: service.value.title,
-    office: service.value.officeId,
-    date: '7 December 2026',
+    office: officeName.value,
+    date: SIMULATION_DATE_LABEL,
     time: `${slot.startTime} - ${slot.endTime}`,
   }
 }
@@ -50,7 +51,7 @@ function handleBook(slot) {
     </p>
 
     <h1>{{ service.title }}</h1>
-    <p>{{ service.officeId }} office | 7 December 2026</p>
+    <p>{{ officeName }} | {{ SIMULATION_DATE_LABEL }}</p>
     <p>{{ service.description }}</p>
 
     <h2>Before you go</h2>
@@ -61,7 +62,7 @@ function handleBook(slot) {
     <div v-if="confirmedBooking" role="status" class="notice notice-success">
       <strong>Appointment booked!</strong>
       <p>
-        {{ confirmedBooking.service }} | {{ confirmedBooking.office }} office |
+        {{ confirmedBooking.service }} | {{ confirmedBooking.office }} |
         {{ confirmedBooking.date }}, {{ confirmedBooking.time }}
       </p>
       <RouterLink to="/appointments" class="link">Go to My Appointments</RouterLink>

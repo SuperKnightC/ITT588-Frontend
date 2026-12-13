@@ -3,7 +3,7 @@ import { createRouter, createWebHistory, RouterLink } from 'vue-router'
 import ServiceSlot from '../views/ServiceSlot.vue'
 import AboutHelp from '../views/AboutHelp.vue'
 import MyAppointment from '../views/MyAppointment.vue'
-import { services } from '../data/services'
+import { SERVICES } from '../data/seedData.js'
 
 // Temporary placeholders until your group fills in Home.vue, ServiceDirectory.vue, and QueueSum.vue
 const placeholder = (title) => ({
@@ -16,7 +16,7 @@ const placeholder = (title) => ({
 const ServiceDirectoryPlaceholder = {
   render: () => h('section', [
     h('h1', 'Services'),
-    h('ul', services.map(s =>
+    h('ul', SERVICES.map(s =>
       h('li', { key: s.id }, [
         h(RouterLink, { to: `/services/${s.id}` }, () => `${s.id} - ${s.title}`),
       ])

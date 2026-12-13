@@ -1,11 +1,15 @@
 import { reactive, computed } from 'vue'
-import { services as SERVICES, slots as SLOTS } from '../data/services.js'
+import {
+  SERVICES,
+  SLOTS,
+  SIMULATION_DATE,
+  SIMULATION_DATE_LABEL,
+  DEMO_USERS,
+  APPOINTMENT_STATUSES,
+} from '../data/seedData.js'
 import { state as sharedState } from '../store.js'
 
-export const SIMULATION_DATE = '2026-12-07'
-export const SIMULATION_DATE_LABEL = '7 December 2026'
-export const DEMO_USERS = ['DEMO01', 'DEMO02', 'DEMO03']
-export const APPOINTMENT_STATUSES = ['Booked', 'Checked In', 'Completed', 'Cancelled']
+export { SIMULATION_DATE, SIMULATION_DATE_LABEL, DEMO_USERS, APPOINTMENT_STATUSES }
 
 export const OFFICES = {
   North: {
