@@ -2,9 +2,10 @@ import { h } from 'vue'
 import { createRouter, createWebHistory, RouterLink } from 'vue-router'
 import ServiceSlot from '../views/ServiceSlot.vue'
 import AboutHelp from '../views/AboutHelp.vue'
+import MyAppointment from '../views/MyAppointment.vue'
 import { services } from '../data/services'
 
-// Temporary placeholders 
+// Temporary placeholders until your group fills in Home.vue, ServiceDirectory.vue, and QueueSum.vue
 const placeholder = (title) => ({
   render: () => h('section', [
     h('h1', title),
@@ -23,15 +24,23 @@ const ServiceDirectoryPlaceholder = {
   ]),
 }
 
-export default createRouter({
+const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', component: placeholder('Home') },
-    { path: '/services', component: ServiceDirectoryPlaceholder },
-    { path: '/services/:id', component: ServiceSlot },
-    { path: '/appointments', component: placeholder('My Appointments') },
-    { path: '/queue', component: placeholder('Queue') },
-    { path: '/help', component: AboutHelp },
+    { path: '/', component: placeholder('Home'), meta: { title: 'Home' } },
+    { path: '/services', component: ServiceDirectoryPlaceholder, meta: { title: 'Service Directory' } },
+    { path: '/services/:id', component: ServiceSlot, meta: { title: 'Service & Slot Details' } },
+    { path: '/appointments', name: 'MyAppointments', component: MyAppointment, meta: { title: 'My Appointments' } },
+    { path: '/my-appointments', redirect: '/appointments' },
+    { path: '/queue', component: placeholder('Queue'), meta: { title: 'Queue & Summary' } },
+    { path: '/help', component: AboutHelp, meta: { title: 'About & Help' } },
     { path: '/:pathMatch(.*)*', redirect: '/' }, // unknown URL goes back to Home
   ],
 })
+
+router.afterEach((to) => {
+  const pageTitle = to.meta?.title ? `${to.meta.title} | ` : ''
+  document.title = `${pageTitle}Campus Service Queue & Appointment Planner`
+})
+
+export default router
