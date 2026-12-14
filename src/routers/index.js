@@ -8,6 +8,7 @@ import { h } from 'vue'
 import { createRouter, createWebHistory, RouterLink } from 'vue-router'
 import ServiceSlot from '../views/ServiceSlot.vue'
 import AboutHelp from '../views/AboutHelp.vue'
+import ServiceDirectory from '../views/ServiceDirectory.vue'
 import MyAppointment from '../views/MyAppointment.vue'
 import { SERVICES } from '../data/seedData.js'
 
@@ -71,7 +72,7 @@ const router = createRouter({
   ],
 });
     { path: '/', component: placeholder('Home'), meta: { title: 'Home' } },
-    { path: '/services', component: ServiceDirectoryPlaceholder, meta: { title: 'Service Directory' } },
+    { path: '/services', component: ServiceDirectory, meta: { title: 'Service Directory' } },
     { path: '/services/:id', component: ServiceSlot, meta: { title: 'Service & Slot Details' } },
     { path: '/appointments', name: 'MyAppointments', component: MyAppointment, meta: { title: 'My Appointments' } },
     { path: '/my-appointments', redirect: '/appointments' },
