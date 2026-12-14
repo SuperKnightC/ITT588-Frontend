@@ -5,11 +5,11 @@ FROM node:22-alpine
 # Set working directory
 WORKDIR /app
 
-# Copy dependency files
-COPY package*.json ./
+# Copy dependency file (avoid Windows-only lockfile bindings on Linux)
+COPY package.json ./
 
 # Install dependencies
-RUN npm ci
+RUN npm install
 
 # Copy project files
 COPY . .
