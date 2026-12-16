@@ -81,7 +81,7 @@ const transitions = [
     <ul>
       <li>Each office (North and South) has its own queue, first in, first out.</li>
       <li>Check in gives the next ticket for that office, such as N-001 or S-001.</li>
-      <li>Your position is 1 plus the number of people ahead of you.</li>
+      <li>Your position is 1 more than the number of people infront of you.</li>
       <li>Cancelled or completed ticket numbers are never reused.</li>
       <li>Serve Next completes the first person in the selected office queue. It is a shared demo control.</li>
     </ul>

@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { slots } from './data/services'
+import { SLOTS } from './data/seedData.js'
 
 const STORAGE_KEY = 'itt588.queue.v1'
 
@@ -56,7 +56,7 @@ export function getRemainingPlaces(slot) {
 
 // Book a slot for the currently selected demo user (F04 & F05)
 export function bookSlot(slotId) {
-  const slot = slots.find(s => s.id === slotId)
+  const slot = SLOTS.find(s => s.id === slotId)
   if (!slot) {
     return { ok: false, message: 'Slot not found.' }
   }
@@ -69,7 +69,7 @@ export function bookSlot(slotId) {
   // 2. Reject duplicate active booking for the same service (also stops double-click)
   const alreadyBookedService = state.appointments.some(a => {
     if (a.userId !== state.selectedUserId || a.status === 'Cancelled') return false
-    const bookedSlot = slots.find(s => s.id === a.slotId)
+    const bookedSlot = SLOTS.find(s => s.id === a.slotId)
     return bookedSlot && bookedSlot.serviceId === slot.serviceId
   })
   if (alreadyBookedService) {
@@ -79,7 +79,7 @@ export function bookSlot(slotId) {
   // 3. Reject overlapping times on the same date (adjacent times are allowed)
   const hasOverlap = state.appointments.some(a => {
     if (a.userId !== state.selectedUserId || a.status === 'Cancelled') return false
-    const bookedSlot = slots.find(s => s.id === a.slotId)
+    const bookedSlot = SLOTS.find(s => s.id === a.slotId)
     if (!bookedSlot || bookedSlot.date !== slot.date) return false
     return slot.startTime < bookedSlot.endTime && bookedSlot.startTime < slot.endTime
   })
