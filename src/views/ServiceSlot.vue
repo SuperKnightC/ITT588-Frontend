@@ -14,7 +14,7 @@ const isFree = slot => getRemainingPlaces(slot) > 0
 const errorMessage = ref('')
 const confirmedBooking = ref(null)
 
-// Clear old messages when switching service or demo user
+// Clear old messages 
 watch(
   () => [route.params.id, state.selectedUserId],
   () => {

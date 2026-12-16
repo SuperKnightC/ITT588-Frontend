@@ -81,7 +81,7 @@ const transitions = [
     <ul>
       <li>Each office (North and South) has its own queue, first in, first out.</li>
       <li>Check in gives the next ticket for that office, such as N-001 or S-001.</li>
-      <li>Your position is 1 plus the number of people ahead of you.</li>
+      <li>Your position is 1 more than the number of people infront of you.</li>
       <li>Cancelled or completed ticket numbers are never reused.</li>
       <li>Serve Next completes the first person in the selected office queue. It is a shared demo control.</li>
     </ul>
@@ -91,8 +91,7 @@ const transitions = [
     <h2>Credits and versions</h2>
     <ul>
       <li>Built with Vue <code>3.5.44</code>, Vite <code>8.3.6</code>, Vue Router <code>5.6.0</code>, and Tailwind CSS <code>4.3.5</code> (see <code>package.json</code>).</li>
-      <li>Status and availability use clear text labels so no colour-only cues are needed.</li>
-      <li>AI assistance was used as a learning and debugging aid (e.g. troubleshooting router setup and Git merges); all code and rules were reviewed and tested by the team.</li>
+      <li>AI assistance was used at learning and debugging  (e.g. troubleshooting router setup and Git merges), code and rules tested by our team too.</li>
     </ul>
   </section>
 </template>
