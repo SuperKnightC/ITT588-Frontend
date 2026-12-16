@@ -22,20 +22,22 @@ const transitions = [
 
   <section>
     <h2>Team</h2>
-    <table>
-      <caption class="small">Group members and contributions</caption>
-      <thead>
-        <tr><th>Name</th><th>Student ID</th><th>Role</th><th>Contribution</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="m in members" :key="m.studentId">
-          <td>{{ m.name }}</td>
-          <td>{{ m.studentId }}</td>
-          <td>{{ m.role }}</td>
-          <td>{{ m.contribution }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <caption class="small">Group members and contributions</caption>
+        <thead>
+          <tr><th>Name</th><th>Student ID</th><th>Role</th><th>Contribution</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="m in members" :key="m.studentId">
+            <td>{{ m.name }}</td>
+            <td>{{ m.studentId }}</td>
+            <td>{{ m.role }}</td>
+            <td>{{ m.contribution }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section>
@@ -61,19 +63,21 @@ const transitions = [
 
   <section>
     <h2>Status rules</h2>
-    <table>
-      <caption class="small">Allowed status changes</caption>
-      <thead>
-        <tr><th>Current status</th><th>Action</th><th>Result</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="t in transitions" :key="t.from + t.action">
-          <td>{{ t.from }}</td>
-          <td>{{ t.action }}</td>
-          <td>{{ t.result }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-wrap">
+      <table>
+        <caption class="small">Allowed status changes</caption>
+        <thead>
+          <tr><th>Current status</th><th>Action</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="t in transitions" :key="t.from + t.action">
+            <td>{{ t.from }}</td>
+            <td>{{ t.action }}</td>
+            <td>{{ t.result }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section>
@@ -98,11 +102,13 @@ const transitions = [
 </template>
 
 <style scoped>
-h1 { font-size: 1.75rem; font-weight: 700; max-width: 820px; margin: 1.5rem auto 1rem; padding: 0 1rem; text-align: left; }
-h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; }
-ul { list-style: disc; padding-left: 1.5rem; }
-section { max-width: 820px; margin: 0 auto 1.5rem; padding: 0 1rem; text-align: left; }
+h1 { font-size: 1.75rem; font-weight: 700; max-width: 820px; margin: 0 auto 1rem; text-align: left; color: var(--text-primary); }
+h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-primary); }
+ul { list-style: disc; padding-left: 1.5rem; color: var(--text-secondary); }
+section { max-width: 820px; margin: 0 auto 1.5rem; text-align: left; }
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid var(--border, #cbd5e1); padding: 0.5rem; text-align: left; vertical-align: top; }
-caption { text-align: left; margin-bottom: 0.25rem; }
+th, td { border: 1px solid var(--border-color, #cbd5e1); padding: 0.5rem; text-align: left; vertical-align: top; color: var(--text-primary); }
+th { background: var(--bg-surface-muted); }
+caption { text-align: left; margin-bottom: 0.25rem; color: var(--text-muted); }
 </style>

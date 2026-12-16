@@ -1,87 +1,14 @@
 <script setup>
-import { useRouter } from "vue-router";
-
-const router = useRouter();
-
-const menuItems = [
-  { name: "Home", path: "/" },
-  { name: "Services", path: "/services" },
-  { name: "My Appointments", path: "/appointments" },
-  { name: "Queue", path: "/queue" },
-  { name: "Help", path: "/help" },
-];
-</script>
-
-<template>
-  <aside class="sidebar">
-    <div class="brand">
-      <h2>Campus Service</h2>
-      <p>Queue & Appointment</p>
-    </div>
-
-    <nav>
-      <button
-        v-for="item in menuItems"
-        :key="item.path"
-        :class="{ active: router.currentRoute.value.path === item.path }"
-        @click="router.push(item.path)"
-      >
-        {{ item.name }}
-      </button>
-    </nav>
-  </aside>
-</template>
-
-<style scoped>
-.sidebar {
-  width: 240px;
-  min-height: 100vh;
-  background: #003b46;
-  color: white;
-  padding: 25px 16px;
-}
-
-.brand {
-  padding: 5px 10px 35px;
-}
-
-.brand h2 {
-  font-size: 18px;
-  margin-bottom: 5px;
-}
-
-.brand p {
-  font-size: 11px;
-  color: #b8cbd0;
-}
-
-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-nav button {
-  text-align: left;
-  padding: 13px 14px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: #d5e3e6;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-nav button:hover,
-nav button.active {
-  background: #145866;
-  color: white;
-}
-</style>
-
-<script setup>
 import { useRoute } from 'vue-router'
 
+defineProps({
+  mobileOpen: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const emit = defineEmits(['close'])
 const route = useRoute()
 
 const navItems = [
@@ -89,7 +16,7 @@ const navItems = [
   { name: 'Service Directory', path: '/services' },
   { name: 'My Appointments', path: '/appointments' },
   { name: 'Queue & Summary', path: '/queue' },
-  { name: 'About & Help', path: '/help' }
+  { name: 'About & Help', path: '/help' },
 ]
 
 function isActive(path) {
@@ -99,11 +26,38 @@ function isActive(path) {
 </script>
 
 <template>
-  <aside class="w-60 bg-[#003049] text-white p-6 flex flex-col">
-    <div class="mb-10">
-      <p class="text-lg text-blue-100 uppercase">Smart University</p>
-      <h1 class="text-lg font-bold mt-1">Campus Service</h1>
-      <p class="text-xs text-blue-100">Queue & Appointment Planner</p>
+  <!-- Mobile backdrop -->
+  <div
+    v-if="mobileOpen"
+    class="fixed inset-0 z-30 bg-black/50 md:hidden"
+    aria-hidden="true"
+    @click="emit('close')"
+  />
+
+  <aside
+    aria-label="Primary navigation"
+    :class="[
+      'fixed inset-y-0 left-0 z-40 w-60 p-6 flex flex-col shrink-0 transition-transform duration-200 md:static md:translate-x-0',
+      mobileOpen ? 'translate-x-0' : '-translate-x-full',
+    ]"
+    style="background-color: var(--bg-sidebar); color: var(--text-sidebar); border-right: 1px solid var(--border-sidebar)"
+  >
+    <div class="mb-10 flex items-start justify-between gap-2">
+      <div>
+        <p class="text-lg uppercase m-0" style="color: var(--text-sidebar-muted)">Smart University</p>
+        <h1 class="text-lg font-bold mt-1 mb-0">Campus Service</h1>
+        <p class="text-xs m-0 mt-1" style="color: var(--text-sidebar-muted)">Queue &amp; Appointment Planner</p>
+      </div>
+
+      <button
+        type="button"
+        class="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border cursor-pointer"
+        style="border-color: var(--border-sidebar); background-color: transparent; color: var(--text-sidebar)"
+        aria-label="Close navigation menu"
+        @click="emit('close')"
+      >
+        &times;
+      </button>
     </div>
 
     <nav aria-label="Main" class="space-y-2">
@@ -111,10 +65,20 @@ function isActive(path) {
         v-for="item in navItems"
         :key="item.path"
         :to="item.path"
-        class="block px-4 py-3 rounded-lg text-sm font-medium"
-        :class="isActive(item.path)
-          ? 'bg-[#FDF6E7] text-[#003049] font-bold'
-          : 'text-blue-100 hover:text-black hover:bg-blue-200'"
+        class="flex items-center min-h-[44px] px-4 py-3 rounded-lg text-sm font-medium no-underline transition-colors"
+        :style="
+          isActive(item.path)
+            ? {
+                backgroundColor: 'var(--bg-sidebar-active)',
+                color: 'var(--text-sidebar-active)',
+                fontWeight: '700',
+              }
+            : {
+                color: 'var(--text-sidebar)',
+              }
+        "
+        :aria-current="isActive(item.path) ? 'page' : undefined"
+        @click="emit('close')"
       >
         {{ item.name }}
       </RouterLink>

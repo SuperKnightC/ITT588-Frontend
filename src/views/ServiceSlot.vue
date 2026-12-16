@@ -34,6 +34,7 @@ function handleBook(slot) {
   }
 
   confirmedBooking.value = {
+    id: result.appointment.id,
     service: service.value.title,
     office: officeName.value,
     date: SIMULATION_DATE_LABEL,
@@ -65,7 +66,7 @@ function handleBook(slot) {
         {{ confirmedBooking.service }} | {{ confirmedBooking.office }} |
         {{ confirmedBooking.date }}, {{ confirmedBooking.time }}
       </p>
-      <RouterLink to="/appointments" class="link">Go to My Appointments</RouterLink>
+      <RouterLink :to="{ path: '/appointments', query: { booked: confirmedBooking.id } }" class="link">Go to My Appointments</RouterLink>
     </div>
 
     <p v-if="errorMessage" role="alert" class="notice notice-error">
@@ -99,17 +100,17 @@ function handleBook(slot) {
 </template>
 
 <style scoped>
-.page { max-width: 760px; margin: 1.5rem auto; padding: 0 1rem; text-align: left; }
-h1 { font-size: 1.75rem; font-weight: 700; margin: 0.5rem 0; }
-h2 { font-size: 1.25rem; font-weight: 600; margin: 1.25rem 0 0.5rem; }
-.small { font-size: 0.9rem; margin-bottom: 0.5rem; }
-.checklist { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+.page { max-width: 760px; margin: 0 auto; padding: 0; text-align: left; color: var(--text-primary); }
+h1 { font-size: 1.75rem; font-weight: 700; margin: 0.5rem 0; color: var(--text-primary); }
+h2 { font-size: 1.25rem; font-weight: 600; margin: 1.25rem 0 0.5rem; color: var(--text-primary); }
+.small { font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--text-secondary); }
+.checklist { list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; color: var(--text-secondary); }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
-.card { border: 1px solid var(--border, #cbd5e1); border-radius: 8px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
-.book-btn { padding: 0.5rem 0.75rem; border: 1px solid currentColor; border-radius: 6px; font-weight: 600; cursor: pointer; }
+.card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.book-btn { min-height: 44px; padding: 0.5rem 0.75rem; background: var(--btn-primary-bg); color: var(--btn-primary-text); border: 1px solid var(--border-strong); border-radius: 6px; font-weight: 600; cursor: pointer; }
 .book-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 .notice { border: 2px solid; border-radius: 6px; padding: 0.75rem; margin: 1rem 0; }
-.notice-success { border-color: #15803d; }
-.notice-error { border-color: #b91c1c; }
-.link { display: inline-block; margin-top: 0.5rem; text-decoration: underline; font-weight: 600; }
+.notice-success { background: var(--status-completed-bg); color: var(--status-completed-text); border-color: var(--status-completed-border); }
+.notice-error { background: var(--status-cancelled-bg); color: var(--status-cancelled-text); border-color: var(--status-cancelled-border); }
+.link { display: inline-block; margin-top: 0.5rem; text-decoration: underline; font-weight: 600; color: var(--text-primary); }
 </style>
