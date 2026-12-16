@@ -7,6 +7,7 @@ import {
   OFFICES,
   SIMULATION_DATE_LABEL,
 } from '../data/seedData'
+import { getSlotOccupancy } from '../stores/plannerStore.js'
 
 const search = ref('')
 const category = ref('all')
@@ -18,7 +19,7 @@ const officeList = Object.values(OFFICES)
 
 function getOpenSlots(serviceId) {
   return SLOTS.filter(
-    (slot) => slot.serviceId === serviceId && slot.otherReserved < slot.capacity
+    (slot) => slot.serviceId === serviceId && getSlotOccupancy(slot.id).remaining > 0
   ).length
 }
 
@@ -54,7 +55,7 @@ const filteredServices = computed(() => {
     .sort((a, b) => {
       if (sortBy.value === 'asc') return a.title.localeCompare(b.title)
       if (sortBy.value === 'desc') return b.title.localeCompare(a.title)
-      return getOpenSlots(b.id) - getOpenSlots(a.id)
+      return getOpenSlots(b.id) - getOpenSlots(a.id) || a.title.localeCompare(b.title)
     })
 })
 
@@ -131,7 +132,14 @@ function resetFilters() {
     Showing {{ filteredServices.length }} of {{ SERVICES.length }} services
   </p>
 
-  <section class="grid">
+  <section v-if="filteredServices.length === 0" class="app-card empty-state">
+    <p>No campus services match your current search or filters.</p>
+    <button type="button" class="btn-secondary" @click="resetFilters">
+      Clear filters
+    </button>
+  </section>
+
+  <section v-else class="grid">
     <article v-for="s in filteredServices" :key="s.id" class="app-card card">
       <div>
         <div class="card-top">
@@ -141,6 +149,7 @@ function resetFilters() {
             class="badge"
             :class="getOpenSlots(s.id) > 0 ? 'badge-open' : 'badge-full'"
           >
+            <span aria-hidden="true">{{ getOpenSlots(s.id) > 0 ? '✓' : '✕' }}</span>
             {{ getOpenSlots(s.id) > 0 ? `${getOpenSlots(s.id)} slots left` : 'Fully booked' }}
           </span>
         </div>
@@ -188,6 +197,7 @@ function resetFilters() {
 .filter-bar {
   padding: 16px;
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: flex-end;
   margin-bottom: 16px;
@@ -196,12 +206,12 @@ function resetFilters() {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  flex: 1;
-  min-width: 130px;
+  flex: 1 1 140px;
+  min-width: 0;
 }
 .search-field {
-  flex: 2;
-  min-width: 200px;
+  flex: 2 1 200px;
+  min-width: 0;
 }
 label {
   font-size: 12px;
@@ -225,11 +235,38 @@ input, select {
   margin-bottom: 16px;
 }
 
+.empty-state {
+  padding: 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.empty-state p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  ;
   gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .hero {
+    padding: 20px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .card {

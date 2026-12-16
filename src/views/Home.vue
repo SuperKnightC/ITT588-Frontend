@@ -1,31 +1,45 @@
 <script setup>
-import { ref } from "vue";
-import { useRouter } from "vue-router";
+import { computed } from 'vue'
+import { useRouter } from 'vue-router'
+import { usePlannerStore, SIMULATION_DATE_LABEL } from '../stores/plannerStore.js'
 
-const router = useRouter();
+const router = useRouter()
+const {
+  state,
+  DEMO_USERS,
+  selectedUserCounts,
+  selectedUserAppointments,
+} = usePlannerStore()
 
-// Dashboard statistics
-const totalUsers = ref(3);
-const activeAppointments = ref(2);
-const completedAppointments = ref(1);
+const totalUsers = computed(() => DEMO_USERS.length)
+const activeAppointments = computed(() => selectedUserCounts.value.active)
+const completedAppointments = computed(() => selectedUserCounts.value.completed)
 
-// Current queue information
-const currentQueue = ref({
-  number: "N-003",
-  service: "Student Records",
-  time: "Today, 10:30 AM",
-  peopleAhead: 2,
-  estimatedWait: "30 min",
-});
+// Active checked-in queue appointments for the selected demo user
+const checkedInAppointments = computed(() =>
+  selectedUserAppointments.value.filter((a) => a.status === 'Checked In'),
+)
 
-// Navigation functions
+const currentQueue = computed(() => {
+  const first = checkedInAppointments.value[0]
+  if (!first) return null
+  return {
+    number: first.ticketNumber,
+    service: first.service?.title ?? 'Campus Service',
+    office: first.office?.name ?? '',
+    time: `${SIMULATION_DATE_LABEL}, ${first.slot?.startTime}–${first.slot?.endTime}`,
+    peopleAhead: first.queueInfo?.aheadCount ?? 0,
+    position: first.queueInfo?.position ?? 1,
+  }
+})
+
 const goToServices = () => {
-  router.push("/services");
-};
+  router.push('/services')
+}
 
 const goToQueue = () => {
-  router.push("/queue");
-};
+  router.push('/queue')
+}
 </script>
 
 <template>
@@ -34,41 +48,52 @@ const goToQueue = () => {
     <section class="welcome-banner">
       <div>
         <h1>Welcome to Campus Service Queue</h1>
-        <p>Manage your campus services and appointments easily.</p>
+        <p>
+          Manage your campus services and appointments easily for
+          <strong>{{ SIMULATION_DATE_LABEL }}</strong> (Viewing as <strong>{{ state.selectedUserId }}</strong>).
+        </p>
+        <p class="sim-notice">
+          Simulation notice: Local classroom prototype using demo users (DEMO01–DEMO03). No real campus booking or live queue is created.
+        </p>
         <button class="explore-btn" @click="goToServices">
-          Explore Services <span>→</span>
+          Explore Services <span>&rarr;</span>
         </button>
       </div>
     </section>
 
     <!-- Dashboard statistics -->
     <section class="dashboard-section">
-      <h2>Your Dashboard</h2>
+      <h2>Your Dashboard ({{ state.selectedUserId }})</h2>
 
       <div class="stats-container">
         <div class="stat-card">
           <div class="stat-info">
-            <p>Total Users</p>
+            <p>Total Demo Users</p>
             <h3>{{ totalUsers }}</h3>
+            <small>DEMO01, DEMO02, DEMO03</small>
           </div>
-          <div class="stat-icon">♙</div>
+          <div class="stat-icon" aria-hidden="true">&#9817;</div>
         </div>
 
         <div class="stat-card">
           <div class="stat-info">
             <p>Active Appointments</p>
             <h3>{{ activeAppointments }}</h3>
-            <small>2 Pending · 0 Upcoming</small>
+            <small>
+              {{ selectedUserCounts.checkedIn }} in queue &middot;
+              {{ selectedUserCounts.booked }} booked
+            </small>
           </div>
-          <div class="stat-icon">▣</div>
+          <div class="stat-icon" aria-hidden="true">&#9635;</div>
         </div>
 
         <div class="stat-card">
           <div class="stat-info">
             <p>Completed Appointments</p>
             <h3>{{ completedAppointments }}</h3>
+            <small>{{ selectedUserCounts.cancelled }} cancelled</small>
           </div>
-          <div class="stat-icon">✓</div>
+          <div class="stat-icon" aria-hidden="true">&#10003;</div>
         </div>
       </div>
     </section>
@@ -76,28 +101,43 @@ const goToQueue = () => {
     <!-- Current queue -->
     <section class="queue-section">
       <div class="queue-heading">
-        <h2>You're in the queue</h2>
-        <span class="status-badge">Waiting</span>
+        <h2>{{ currentQueue ? "You're in the queue" : 'Queue Status' }}</h2>
+        <span class="status-badge">
+          {{ currentQueue ? 'Checked In' : 'Not in queue' }}
+        </span>
       </div>
 
-      <div class="queue-content">
+      <div v-if="currentQueue" class="queue-content">
         <div class="queue-number">
           {{ currentQueue.number }}
         </div>
 
         <div class="queue-details">
           <h3>{{ currentQueue.service }}</h3>
-          <p>{{ currentQueue.time }}</p>
+          <p>{{ currentQueue.office }} &middot; {{ currentQueue.time }}</p>
           <small>
-            {{ currentQueue.peopleAhead }} people ahead · About
-            {{ currentQueue.estimatedWait }} wait
+            Position #{{ currentQueue.position }} &middot;
+            {{ currentQueue.peopleAhead }}
+            {{ currentQueue.peopleAhead === 1 ? 'person' : 'people' }} ahead
           </small>
         </div>
       </div>
 
+      <div v-else class="queue-empty">
+        <p>
+          {{ state.selectedUserId }} has no checked-in queue ticket right now.
+          <template v-if="selectedUserCounts.booked > 0">
+            You have {{ selectedUserCounts.booked }} booked appointment(s) ready for check-in under My Appointments.
+          </template>
+          <template v-else>
+            Explore Services to book an available 20-minute slot.
+          </template>
+        </p>
+      </div>
+
       <div class="queue-footer">
         <button class="view-queue-btn" @click="goToQueue">
-          View Queue <span>→</span>
+          View Queue <span>&rarr;</span>
         </button>
       </div>
     </section>
@@ -106,15 +146,16 @@ const goToQueue = () => {
 
 <style scoped>
 .home-page {
-  padding: 28px;
-  background: #f5f7fa;
+  padding: 20px;
+  background: var(--bg-canvas);
   min-height: 100%;
-  color: #183746;
+  color: var(--text-primary);
 }
 
 /* Welcome banner */
 .welcome-banner {
-  background: #dceaf2;
+  background: var(--bg-banner);
+  border: 1px solid var(--border-color);
   border-radius: 10px;
   padding: 35px 28px;
   margin-bottom: 28px;
@@ -124,22 +165,35 @@ const goToQueue = () => {
   font-size: 23px;
   font-weight: 600;
   margin-bottom: 8px;
+  color: var(--text-primary);
 }
 
 .welcome-banner p {
   font-size: 13px;
-  color: #536b78;
-  margin-bottom: 15px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.welcome-banner .sim-notice {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 16px;
 }
 
 .explore-btn {
-  background: #003b56;
-  color: white;
-  border: none;
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  border: 1px solid transparent;
   border-radius: 5px;
+  min-height: 44px;
   padding: 10px 16px;
   cursor: pointer;
   font-size: 12px;
+  font-weight: 600;
+}
+
+.explore-btn:hover {
+  background: var(--btn-primary-hover);
 }
 
 /* Dashboard statistics */
@@ -148,18 +202,19 @@ const goToQueue = () => {
   font-size: 15px;
   font-weight: 600;
   margin-bottom: 14px;
+  color: var(--text-primary);
 }
 
 .stats-container {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 25px;
 }
 
 .stat-card {
-  background: white;
-  border: 1px solid #e5e9ed;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 9px;
   padding: 18px;
   display: flex;
@@ -170,31 +225,33 @@ const goToQueue = () => {
 
 .stat-info p {
   font-size: 12px;
-  color: #647783;
+  color: var(--text-muted);
   margin-bottom: 8px;
 }
 
 .stat-info h3 {
   font-size: 25px;
   font-weight: 600;
+  color: var(--text-primary);
 }
 
 .stat-info small {
-  font-size: 10px;
-  color: #7c8991;
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .stat-icon {
-  background: #edf3f6;
-  color: #28566a;
+  background: var(--bg-surface-muted);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
   padding: 9px;
   border-radius: 7px;
 }
 
 /* Queue card */
 .queue-section {
-  background: white;
-  border: 1px solid #e5e9ed;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: 9px;
   padding: 18px;
 }
@@ -203,12 +260,16 @@ const goToQueue = () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .status-badge {
-  background: #eaf3f1;
-  color: #347568;
-  font-size: 10px;
+  background: var(--status-completed-bg);
+  color: var(--status-completed-text);
+  border: 1px solid var(--status-completed-border);
+  font-size: 11px;
+  font-weight: 600;
   padding: 5px 10px;
   border-radius: 20px;
 }
@@ -216,27 +277,37 @@ const goToQueue = () => {
 .queue-content {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 15px;
   margin-top: 12px;
 }
 
+.queue-empty p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 10px;
+}
+
 .queue-number {
-  background: #edf3f6;
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-color);
   padding: 12px;
   border-radius: 6px;
   font-size: 16px;
-  color: #234e60;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .queue-details h3 {
   font-size: 13px;
   margin-bottom: 5px;
+  color: var(--text-primary);
 }
 
 .queue-details p,
 .queue-details small {
   font-size: 11px;
-  color: #77858d;
+  color: var(--text-muted);
 }
 
 .queue-footer {
@@ -248,9 +319,11 @@ const goToQueue = () => {
 .view-queue-btn {
   border: none;
   background: transparent;
-  color: #164b61;
-  font-size: 11px;
+  color: var(--text-primary);
+  font-size: 12px;
   font-weight: 600;
+  min-height: 44px;
+  padding: 0 8px;
   cursor: pointer;
 }
 
@@ -261,11 +334,11 @@ const goToQueue = () => {
   }
 
   .home-page {
-    padding: 16px;
+    padding: 0;
   }
 
   .welcome-banner {
-    padding: 25px 18px;
+    padding: 22px 16px;
   }
 }
 </style>

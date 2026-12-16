@@ -1,19 +1,5 @@
 <script setup>
-import Sidebar from "./components/Sidebar.vue";
-import Header from "./components/Header.vue";
-</script>
-
-<template>
-  <div class="app-layout">
-    <Sidebar />
-
-    <div class="main-content">
-      <Header />
-
-      <a class="skip" href="#main">Skip to content</a>
-
-      <main id="main">
-import { computed, ref, onMounted, onUnmounted } from 'vue'
+import { computed, ref, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute } from 'vue-router'
 import Sidebar from './components/Sidebar.vue'
 import { usePlannerStore } from './stores/plannerStore.js'
@@ -28,6 +14,7 @@ const {
   retryLoadStorage,
 } = usePlannerStore()
 
+const mobileNavOpen = ref(false)
 const showResetDialog = ref(false)
 const resetTriggerRef = ref(null)
 
@@ -43,8 +30,11 @@ function onUserChange(event) {
   setSelectedUser(event.target.value)
 }
 
-function openResetConfirm() {
+async function openResetConfirm(event) {
+  resetTriggerRef.value = event?.currentTarget ?? resetTriggerRef.value
   showResetDialog.value = true
+  await nextTick()
+  document.getElementById('global-reset-cancel')?.focus()
 }
 
 function closeResetConfirm() {
@@ -59,8 +49,11 @@ function confirmReset() {
 }
 
 function onGlobalKeydown(e) {
-  if (e.key === 'Escape' && showResetDialog.value) {
+  if (e.key !== 'Escape') return
+  if (showResetDialog.value) {
     closeResetConfirm()
+  } else if (mobileNavOpen.value) {
+    mobileNavOpen.value = false
   }
 }
 
@@ -72,28 +65,51 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <div class="flex min-h-screen" style="background-color: var(--bg-canvas); color: var(--text-primary)">
-    <Sidebar />
+    <Sidebar :mobile-open="mobileNavOpen" @close="mobileNavOpen = false" />
 
     <div class="flex-1 min-w-0 flex flex-col">
       <header
         class="min-h-14 px-4 sm:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3 text-sm"
         style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border-color)"
       >
-        <div class="flex items-center gap-1.5">
-          <span style="color: var(--text-muted)">Student portal &gt;</span>
-          <span class="font-bold" style="color: var(--text-primary)">{{ currentPageTitle }}</span>
-        </div>
-
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
-            class="px-3 py-1.5 min-h-[38px] rounded-lg text-xs font-semibold border cursor-pointer"
+            class="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border cursor-pointer"
+            style="background-color: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong)"
+            aria-label="Open navigation menu"
+            @click="mobileNavOpen = true"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-1.5 min-w-0 truncate">
+            <span style="color: var(--text-muted)">Student portal &gt;</span>
+            <span class="font-bold truncate" style="color: var(--text-primary)">{{ currentPageTitle }}</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            class="px-3 py-1.5 min-h-[40px] rounded-lg text-xs font-semibold border cursor-pointer"
             style="background-color: var(--bg-surface-muted); color: var(--text-primary); border-color: var(--border-strong)"
             :aria-pressed="state.theme === 'high-contrast'"
             :aria-label="`Toggle colour theme (current: ${state.theme})`"
             @click="toggleTheme"
           >
             {{ state.theme === 'light' ? 'High Contrast' : 'Light Theme' }}
+          </button>
+
+          <button
+            type="button"
+            class="px-3 py-1.5 min-h-[40px] rounded-lg text-xs font-semibold border cursor-pointer"
+            style="background-color: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong)"
+            @click="openResetConfirm($event)"
+          >
+            Reset Demo
           </button>
 
           <label for="demo-user-select" class="text-sm hidden sm:inline" style="color: var(--text-muted)">
@@ -103,7 +119,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
             id="demo-user-select"
             aria-label="Select demo user"
             :value="state.selectedUserId"
-            class="min-h-[38px] px-3 py-1 rounded-lg text-sm font-semibold border cursor-pointer"
+            class="min-h-[40px] px-3 py-1 rounded-lg text-sm font-semibold border cursor-pointer"
             style="background-color: var(--bg-surface); color: var(--text-primary); border-color: var(--border-strong)"
             @change="onUserChange"
           >
@@ -113,7 +129,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
           </select>
 
           <div
-            class="w-9 h-9 rounded-full flex items-center justify-center border shrink-0"
+            class="w-9 h-9 rounded-full hidden sm:flex items-center justify-center border shrink-0"
             style="background-color: var(--bg-surface-muted); border-color: var(--border-color); color: var(--text-secondary)"
             :title="`Current demo user: ${state.selectedUserId}`"
             aria-hidden="true"
@@ -141,7 +157,7 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
             <button type="button" class="btn-secondary" @click="retryLoadStorage">
               Retry Load
             </button>
-            <button ref="resetTriggerRef" type="button" class="btn-primary" @click="openResetConfirm">
+            <button type="button" class="btn-primary" @click="openResetConfirm($event)">
               Reset Demo
             </button>
           </div>
@@ -157,24 +173,11 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
         </div>
       </div>
 
-      <main id="main" tabindex="-1" class="flex-1 p-4 sm:p-8">
+      <main id="main" tabindex="-1" class="flex-1 p-4 sm:p-8 min-w-0">
         <RouterView />
       </main>
     </div>
   </div>
-</template>
-
-<style>
-.app-layout {
-  display: flex;
-  min-height: 100vh;
-}
-
-.main-content {
-  flex: 1;
-  min-width: 0;
-}
-</style>
 
   <!-- Confirmed Reset Demo Modal -->
   <div
@@ -185,15 +188,19 @@ onUnmounted(() => window.removeEventListener('keydown', onGlobalKeydown))
     aria-labelledby="global-reset-title"
   >
     <div class="app-card w-full max-w-md p-6 space-y-4">
-      <h2 id="global-reset-title" class="text-lg font-bold" style="color: var(--text-primary)">
+      <h2 id="global-reset-title" class="text-lg font-bold m-0" style="color: var(--text-primary)">
         Confirm Reset Demo?
       </h2>
-      <p class="text-sm" style="color: var(--text-secondary)">
+      <p class="text-sm m-0" style="color: var(--text-secondary)">
         This clears all appointments in local storage for this app, resets North and South ticket sequences to 1, and switches back to DEMO01 and the light theme.
       </p>
       <div class="flex flex-wrap justify-end gap-2">
-        <button type="button" class="btn-secondary" @click="closeResetConfirm">Cancel</button>
-        <button type="button" class="btn-primary" @click="confirmReset">Confirm Reset</button>
+        <button id="global-reset-cancel" type="button" class="btn-secondary" @click="closeResetConfirm">
+          Cancel
+        </button>
+        <button type="button" class="btn-primary" @click="confirmReset">
+          Confirm Reset
+        </button>
       </div>
     </div>
   </div>

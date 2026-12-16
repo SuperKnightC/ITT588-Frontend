@@ -7,7 +7,6 @@ import {
   DEMO_USERS,
   APPOINTMENT_STATUSES,
 } from '../data/seedData.js'
-import { state as sharedState } from '../store.js'
 
 export { SIMULATION_DATE, SIMULATION_DATE_LABEL, DEMO_USERS, APPOINTMENT_STATUSES }
 
@@ -171,18 +170,13 @@ function validateStateShape(raw) {
   return null
 }
 
-const state = reactive({
+export const state = reactive({
   ...createDefaultState(),
   storageWarning: null,
   malformedError: null,
   lastBookedId: null,
   isMutating: false,
 })
-
-function syncSharedStore() {
-  sharedState.selectedUserId = state.selectedUserId
-  sharedState.theme = state.theme
-}
 
 function applyThemeToDocument(theme) {
   if (typeof document !== 'undefined') {
@@ -202,13 +196,11 @@ function loadFromStorage() {
     state.storageWarning =
       'Browser storage is blocked or unavailable. Changes work in this session but will not survive reload.'
     applyThemeToDocument(state.theme)
-    syncSharedStore()
     return
   }
 
   if (rawText === null) {
     applyThemeToDocument(state.theme)
-    syncSharedStore()
     return
   }
 
@@ -218,7 +210,6 @@ function loadFromStorage() {
     if (error) {
       state.malformedError = `Saved data failed validation: ${error}`
       applyThemeToDocument(state.theme)
-      syncSharedStore()
       return
     }
     state.schemaVersion = parsed.schemaVersion
@@ -230,16 +221,13 @@ function loadFromStorage() {
     }
     state.appointments = parsed.appointments.map((a) => ({ ...a }))
     applyThemeToDocument(state.theme)
-    syncSharedStore()
   } catch {
     state.malformedError = 'Saved application data is corrupted or not valid JSON.'
     applyThemeToDocument(state.theme)
-    syncSharedStore()
   }
 }
 
 function persistState() {
-  syncSharedStore()
   if (typeof window === 'undefined') return true
   if (state.malformedError) return false
   try {
@@ -302,6 +290,11 @@ export function getSlotOccupancy(slotId) {
     bookedCount,
     remaining,
   }
+}
+
+export function getRemainingPlaces(slotOrId) {
+  const slotId = typeof slotOrId === 'string' ? slotOrId : slotOrId?.id
+  return getSlotOccupancy(slotId).remaining
 }
 
 export function findUserActiveServiceAppointment(userId, serviceId, excludeAppointmentId = null) {
@@ -587,6 +580,31 @@ export function cancelAppointment(appointmentId) {
   }
 }
 
+export function serveNext(officeId) {
+  const targetOffice = normalizeOfficeId(officeId)
+  const office = OFFICES[targetOffice]
+  if (!office) {
+    return { ok: false, message: `Unknown office (${String(officeId)}).` }
+  }
+  const queue = getOfficeQueue(targetOffice)
+  if (queue.length === 0) {
+    return { ok: false, message: `${office.name} queue is empty. No changes made.` }
+  }
+
+  const nextAppt = queue[0]
+  nextAppt.status = 'Completed'
+  nextAppt.updatedAt = new Date().toISOString()
+  persistState()
+
+  const slot = slotById.get(nextAppt.slotId)
+  const service = slot ? serviceById.get(slot.serviceId) : null
+  return {
+    ok: true,
+    appointment: nextAppt,
+    message: `Served ${nextAppt.ticketNumber} (${nextAppt.userId} - ${service?.title ?? nextAppt.slotId}) in ${office.name}.`,
+  }
+}
+
 export function resetDemo() {
   const fresh = createDefaultState()
   state.schemaVersion = fresh.schemaVersion
@@ -597,7 +615,6 @@ export function resetDemo() {
   state.lastBookedId = null
   state.malformedError = null
   applyThemeToDocument(state.theme)
-  syncSharedStore()
   if (typeof window !== 'undefined') {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh))
@@ -614,6 +631,9 @@ export function retryLoadStorage() {
   loadFromStorage()
   return { ok: !state.malformedError, malformedError: state.malformedError }
 }
+
+export const loadState = retryLoadStorage
+export const saveState = persistState
 
 export function usePlannerStore() {
   const selectedUserAppointments = computed(() =>
@@ -683,6 +703,7 @@ export function usePlannerStore() {
     getOfficeById,
     getSlotsForService,
     getSlotOccupancy,
+    getRemainingPlaces,
     findUserActiveServiceAppointment,
     findOverlappingAppointment,
     getOfficeQueue,
@@ -695,6 +716,7 @@ export function usePlannerStore() {
     rescheduleAppointment,
     checkInAppointment,
     cancelAppointment,
+    serveNext,
     resetDemo,
     retryLoadStorage,
   }
