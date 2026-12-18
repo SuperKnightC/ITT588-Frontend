@@ -307,11 +307,11 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
 </script>
 
 <template>
-  <div class="max-w-5xl space-y-6">
+  <div class="w-full space-y-6">
     <!-- Hero / Page Header Banner (matches screenshot soft blue-slate banner) -->
     <section
       aria-labelledby="my-appointments-heading"
-      class="rounded-xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border"
+      class="rounded-xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border"
       style="background-color: var(--bg-banner); border-color: var(--border-color)"
     >
       <div class="space-y-1.5">
@@ -461,9 +461,9 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
         Appointment Overview
       </h2>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div class="app-card p-5 flex items-start justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-medium m-0" style="color: var(--text-muted)">Selected Demo User</p>
             <p class="text-2xl sm:text-3xl font-bold mt-2 mb-1" style="color: var(--text-primary)">
               {{ state.selectedUserId }}
@@ -485,7 +485,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
         </div>
 
         <div class="app-card p-5 flex items-start justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-medium m-0" style="color: var(--text-muted)">Active Appointments</p>
             <p class="text-2xl sm:text-3xl font-bold mt-2 mb-1" style="color: var(--text-primary)">
               {{ selectedUserCounts.active }}
@@ -507,7 +507,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
         </div>
 
         <div class="app-card p-5 flex items-start justify-between gap-3">
-          <div>
+          <div class="min-w-0">
             <p class="text-xs font-medium m-0" style="color: var(--text-muted)">Completed Appointments</p>
             <p class="text-2xl sm:text-3xl font-bold mt-2 mb-1" style="color: var(--text-primary)">
               {{ selectedUserCounts.completed }}
@@ -532,7 +532,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
 
     <!-- Appointments List Section -->
     <section aria-labelledby="records-heading" class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <h2 id="records-heading" class="text-base font-semibold m-0" style="color: var(--text-primary)">
           {{ state.selectedUserId }} Appointment Records
         </h2>
@@ -607,7 +607,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
         >
           <!-- Card Header Row -->
           <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="flex items-start gap-3.5 min-w-0">
+            <div class="flex flex-wrap sm:flex-nowrap items-start gap-3.5 flex-1 min-w-0">
               <!-- Ticket or Time Tile (matches N-003 tile in screenshot) -->
               <div
                 class="min-w-[74px] px-3 py-2.5 rounded-lg text-center border shrink-0"
@@ -664,7 +664,7 @@ onUnmounted(() => window.removeEventListener('keydown', handleEscape))
           </div>
 
           <!-- Metadata Details Grid (Low Memory Load: Golden Rule 8) -->
-          <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs p-3.5 rounded-lg border m-0" style="background-color: var(--bg-canvas); border-color: var(--border-color)">
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs p-3.5 rounded-lg border m-0" style="background-color: var(--bg-canvas); border-color: var(--border-color)">
             <div>
               <dt class="font-medium" style="color: var(--text-muted)">Appointment ID</dt>
               <dd class="font-semibold m-0 mt-0.5" style="color: var(--text-primary)">{{ appt.id }}</dd>

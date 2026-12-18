@@ -45,13 +45,6 @@ Outputs the production bundle into `dist/`.
 npm run preview
 ```
 
-### Optional: Run with Docker Compose
-```powershell
-docker compose up --build
-```
-
----
-
 ## Resetting Demo State
 
 To restore the clean baseline (`0` appointments, North/South ticket sequences at `1`, `DEMO01` selected, and `light` theme):
